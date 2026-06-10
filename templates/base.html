@@ -47,13 +47,33 @@
             <ul class="nav-links">
                 <li><a href="{% url 'app_main:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Bosh sahifa</a></li>
                 <li><a href="{% url 'app_main:vehicle_create' %}" class="nav-link {% if request.resolver_match.url_name == 'vehicle_create' %}active{% endif %}">E'lon berish</a></li>
+                {% if user.is_authenticated and user.is_superuser %}
                 <li><a href="{% url 'app_main:cabinet' %}" class="nav-link {% if request.resolver_match.url_name == 'cabinet' %}active{% endif %}">Shaxsiy kabinet</a></li>
+                {% endif %}
             </ul>
             
             <div class="nav-actions">
-                <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Rejimni o'zgartirish">
+                <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Rejimni o'zgartirish" style="margin-right: 0.5rem;">
                     <i class="fas fa-sun"></i>
                 </button>
+                {% if user.is_authenticated %}
+                <span class="user-display-name" style="color: var(--text-primary); font-size: 0.9rem; font-weight: 500; margin-right: 0.5rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+                    <i class="fas fa-user-circle" style="color: var(--accent-neon);"></i> {{ user.username }}
+                </span>
+                <form method="POST" action="{% url 'app_main:logout' %}" style="display: inline; margin-right: 0.5rem;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-sign-out-alt"></i> Chiqish
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'app_main:login' %}{% if request.path != '/login/' and request.path != '/register/' %}?next={{ request.path }}{% endif %}" class="btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: transparent; text-decoration: none; margin-right: 0.5rem; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                    <i class="fas fa-sign-in-alt"></i> Kirish
+                </a>
+                <a href="{% url 'app_main:register' %}{% if request.path != '/login/' and request.path != '/register/' %}?next={{ request.path }}{% endif %}" class="btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: transparent; text-decoration: none; margin-right: 0.5rem; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                    <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+                </a>
+                {% endif %}
                 <a href="{% url 'app_main:vehicle_create' %}" class="btn-premium">
                     <i class="fas fa-plus"></i>
                     <span>E'lon berish</span>
@@ -84,7 +104,9 @@
                 <ul class="footer-links">
                     <li><a href="{% url 'app_main:home' %}" class="footer-link">Bosh sahifa</a></li>
                     <li><a href="{% url 'app_main:vehicle_create' %}" class="footer-link">E'lon joylashtirish</a></li>
+                    {% if user.is_authenticated and user.is_superuser %}
                     <li><a href="{% url 'app_main:cabinet' %}" class="footer-link">Boshqaruv paneli</a></li>
+                    {% endif %}
                 </ul>
             </div>
             

@@ -85,5 +85,8 @@ urlpatterns = [
     path('cabinet/', views.CabinetView.as_view(), name='cabinet'),
     path('cabinet/inquiry/<int:pk>/toggle/', views.ToggleInquiryStatusView.as_view(), name='toggle_inquiry'),
     path('cabinet/vehicle/<int:pk>/toggle/', views.ToggleVehicleStatusView.as_view(), name='toggle_vehicle'),
+    path('register/', views.UserRegisterView.as_view(), name='register'),
+    path('login/', views.UserLoginView.as_view(), name='login'),
+    path('logout/', views.UserLogoutView.as_view(), name='logout'),
 ]
 

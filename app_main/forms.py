@@ -74,3 +74,45 @@ class InquiryForm(forms.ModelForm):
                 'rows': 3
             }),
         }
+
+from django.contrib.auth.models import User
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+
+class CustomUserCreationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].label = "Foydalanuvchi nomi (Username)"
+        self.fields['username'].widget.attrs.update({
+            'class': 'form-input',
+            'placeholder': 'Masalan: izzatillo'
+        })
+        if 'password1' in self.fields:
+            self.fields['password1'].label = "Parol"
+            self.fields['password1'].widget.attrs.update({
+                'class': 'form-input',
+                'placeholder': 'Kamida 8 ta belgi'
+            })
+        if 'password2' in self.fields:
+            self.fields['password2'].label = "Parolni takrorlang"
+            self.fields['password2'].widget.attrs.update({
+                'class': 'form-input',
+                'placeholder': 'Parolni qayta kiriting'
+            })
+
+class CustomAuthenticationForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].label = "Foydalanuvchi nomi (Username)"
+        self.fields['username'].widget.attrs.update({
+            'class': 'form-input',
+            'placeholder': 'Usernameni kiriting'
+        })
+        self.fields['password'].label = "Parol"
+        self.fields['password'].widget.attrs.update({
+            'class': 'form-input',
+            'placeholder': 'Parolingizni kiriting'
+        })

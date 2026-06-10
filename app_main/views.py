@@ -4,9 +4,23 @@ from django.urls import reverse_lazy, reverse
 from django.contrib import messages
 from django.db.models import Q, Count
 from django.utils.text import slugify
+from django.contrib.auth import login as auth_login
+from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 from .models import Category, Brand, CarModel, Vehicle, VehicleImage, Inquiry
-from .forms import VehicleForm, InquiryForm
+from .forms import VehicleForm, InquiryForm, CustomUserCreationForm, CustomAuthenticationForm
+
+class SuperuserRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_superuser
+
+    def handle_no_permission(self):
+        if self.request.user.is_authenticated:
+            messages.error(self.request, "Boshqaruv kabinetiga faqat Super Administrator kira oladi!")
+            return redirect('app_main:home')
+        messages.warning(self.request, "Boshqaruv kabinetiga kirish uchun avval tizimga kiring.")
+        return super().handle_no_permission()
 
 class HomeView(ListView):
     model = Vehicle
@@ -233,7 +247,7 @@ class VehicleCreateView(CreateView):
         messages.error(self.request, "E'lon qo'shishda xatolik yuz berdi. Shaklni tekshirib qaytadan to'ldiring.")
         return super().form_invalid(form)
 
-class CabinetView(TemplateView):
+class CabinetView(SuperuserRequiredMixin, TemplateView):
     template_name = 'cabinet.html'
 
     def get_context_data(self, **kwargs):
@@ -251,7 +265,7 @@ class CabinetView(TemplateView):
         
         return context
 
-class ToggleInquiryStatusView(View):
+class ToggleInquiryStatusView(SuperuserRequiredMixin, View):
     def post(self, request, pk, *args, **kwargs):
         inquiry = get_object_or_404(Inquiry, pk=pk)
         inquiry.is_resolved = not inquiry.is_resolved
@@ -260,7 +274,7 @@ class ToggleInquiryStatusView(View):
         messages.success(request, f"Murojaat holati '{status_msg}' deb belgilandi.")
         return redirect(reverse('app_main:cabinet'))
 
-class ToggleVehicleStatusView(View):
+class ToggleVehicleStatusView(SuperuserRequiredMixin, View):
     def post(self, request, pk, *args, **kwargs):
         vehicle = get_object_or_404(Vehicle, pk=pk)
         vehicle.is_active = not vehicle.is_active
@@ -268,3 +282,32 @@ class ToggleVehicleStatusView(View):
         status_msg = "faollashtirildi" if vehicle.is_active else "faolsizlantirildi"
         messages.success(request, f"E'lon '{vehicle.title}' muvaffaqiyatli {status_msg}.")
         return redirect(reverse('app_main:cabinet'))
+
+
+class UserRegisterView(CreateView):
+    form_class = CustomUserCreationForm
+    template_name = 'register.html'
+    success_url = reverse_lazy('app_main:home')
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        auth_login(self.request, self.object)
+        messages.success(self.request, "Muvaffaqiyatli ro'yxatdan o'tdingiz va tizimga kirdingiz!")
+        return response
+
+
+class UserLoginView(LoginView):
+    form_class = CustomAuthenticationForm
+    template_name = 'login.html'
+
+    def get_success_url(self):
+        next_url = self.request.GET.get('next')
+        if next_url:
+            return next_url
+        if self.request.user.is_superuser:
+            return reverse_lazy('app_main:cabinet')
+        return reverse_lazy('app_main:home')
+
+
+class UserLogoutView(LogoutView):
+    next_page = reverse_lazy('app_main:home')

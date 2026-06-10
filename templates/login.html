@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Tizimga kirish | AUTOBOZOR{% endblock %}
+{% block content %}
+<div class="section-container" style="display: flex; justify-content: center; align-items: center; min-height: 80vh; padding: 2rem 1rem;">
+    <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 3rem 2rem; width: 100%; max-width: 480px; box-shadow: var(--card-shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <i class="fas fa-car-side" style="font-size: 3rem; color: var(--accent-neon); margin-bottom: 1rem;"></i>
+            <h2 class="specs-title" style="font-size: 2rem; font-family: var(--font-heading); font-weight: 700;">Tizimga kirish</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">AUTO.uz bozorining barcha imkoniyatlaridan foydalaning</p>
+        </div>
+
+        <form method="POST" action="{% url 'app_main:login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="background-color: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: var(--radius-sm); padding: 1rem; color: #ef4444; font-size: 0.9rem; margin-bottom: 1.5rem;">
+                    {% for error in form.non_field_errors %}
+                        <div><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group-premium" style="margin-top: 1.2rem;">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span style="color: #ef4444; font-size: 0.8rem; display: block; margin-top: 0.25rem;">{{ field.errors.0 }}</span>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <span style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.25rem;">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-premium" style="width: 100%; margin-top: 2rem; justify-content: center; padding: 0.9rem 1.5rem; font-size: 1rem;">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Tizimga kirish</span>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Profilingiz yo'qmi? 
+                <a href="{% url 'app_main:register' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" style="color: var(--accent-neon); font-weight: 600; transition: var(--transition-smooth); margin-left: 0.25rem;">
+                    Ro'yxatdan o'tish
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
