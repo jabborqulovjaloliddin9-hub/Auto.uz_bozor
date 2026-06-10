@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Premium Avtobozor | Ikkilamchi Transport Vositalari{% endblock %}
+
+{% block content %}
+<!-- Premium Hero Section -->
+<div class="hero-section">
+    <div class="hero-content">
+        <span class="hero-tag">Azimov Izzatillo Taqdim Etadi</span>
+        <h1 class="hero-title">Ikkilamchi bozorda transport vositalari</h1>
+        <p class="hero-description">
+            O'zbekistondagi eng mashhur brendlarning ishonchli va tekshirilgan transport vositalari. Hozirda bozorda <strong>{{ total_active_count }} ta faol e'lon</strong> mavjud.
+        </p>
+        <div class="hero-cta-buttons">
+            <a href="#listings" class="btn-premium">E'lonlarni ko'rish</a>
+            <a href="{% url 'app_main:vehicle_create' %}" class="btn-secondary" style="margin-left: 1rem;">Mashina sotish</a>
+        </div>
+    </div>
+</div>
+
+<!-- Glass Filter Panel -->
+<div class="filter-card">
+    <form method="GET" action="{% url 'app_main:home' %}">
+        <div class="filter-grid">
+            <!-- Search Text -->
+            <div class="filter-group">
+                <label class="filter-label" for="search_input">Qidiruv</label>
+                <input type="text" name="q" id="search_input" class="form-input" placeholder="Model, rang, kalit so'z..." value="{{ request.GET.q }}">
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="filter-group">
+                <label class="filter-label" for="id_category">Kategoriya</label>
+                <select name="category" id="id_category" class="form-select">
+                    <option value="">Barchasi</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Brand Filter -->
+            <div class="filter-group">
+                <label class="filter-label" for="id_brand">Brend</label>
+                <select name="brand" id="id_brand" class="form-select">
+                    <option value="">Brendni tanlang...</option>
+                    {% for brand in brands %}
+                        <option value="{{ brand.id }}" {% if request.GET.brand == brand.id|stringformat:"i" %}selected{% endif %}>{{ brand.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Model Filter -->
+            <div class="filter-group">
+                <label class="filter-label" for="id_model">Model</label>
+                <select name="model" id="id_model" class="form-select">
+                    <option value="">Modelni tanlang...</option>
+                    {% for model in car_models %}
+                        <option value="{{ model.id }}" data-brand="{{ model.brand.id }}" {% if request.GET.model == model.id|stringformat:"i" %}selected{% endif %}>{{ model.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Price Range -->
+            <div class="filter-group">
+                <label class="filter-label">Narxi (USD)</label>
+                <div class="range-inputs">
+                    <input type="number" name="price_min" class="form-input" placeholder="dan" value="{{ request.GET.price_min }}">
+                    <span class="range-separator">-</span>
+                    <input type="number" name="price_max" class="form-input" placeholder="gacha" value="{{ request.GET.price_max }}">
+                </div>
+            </div>
+
+            <!-- Year Range -->
+            <div class="filter-group">
+                <label class="filter-label">Ishlab chiqarilgan yili</label>
+                <div class="range-inputs">
+                    <input type="number" name="year_min" class="form-input" placeholder="dan" value="{{ request.GET.year_min }}">
+                    <span class="range-separator">-</span>
+                    <input type="number" name="year_max" class="form-input" placeholder="gacha" value="{{ request.GET.year_max }}">
+                </div>
+            </div>
+
+            <!-- Fuel Type -->
+            <div class="filter-group">
+                <label class="filter-label" for="id_fuel">Yoqilg'i turi</label>
+                <select name="fuel_type" id="id_fuel" class="form-select">
+                    <option value="">Barchasi</option>
+                    {% for key, val in fuels %}
+                        <option value="{{ key }}" {% if request.GET.fuel_type == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Transmission -->
+            <div class="filter-group">
+                <label class="filter-label" for="id_transmission">Uzatish qutisi</label>
+                <select name="transmission" id="id_transmission" class="form-select">
+                    <option value="">Barchasi</option>
+                    {% for key, val in transmissions %}
+                        <option value="{{ key }}" {% if request.GET.transmission == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Location -->
+            <div class="filter-group">
+                <label class="filter-label" for="id_location">Hudud</label>
+                <select name="location" id="id_location" class="form-select">
+                    <option value="">Barchasi</option>
+                    {% for key, val in locations %}
+                        <option value="{{ key }}" {% if request.GET.location == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Sorting -->
+            <div class="filter-group">
+                <label class="filter-label" for="id_sort">Saralash</label>
+                <select name="sort" id="id_sort" class="form-select">
+                    <option value="newest" {% if request.GET.sort == 'newest' or not request.GET.sort %}selected{% endif %}>Yangi qo'shilganlar</option>
+                    <option value="price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>Narx: arzonroq</option>
+                    <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Narx: qimmatroq</option>
+                    <option value="year_desc" {% if request.GET.sort == 'year_desc' %}selected{% endif %}>Yili: yangiroq</option>
+                    <option value="mileage_asc" {% if request.GET.sort == 'mileage_asc' %}selected{% endif %}>Masofa: kamroq</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-actions">
+            <a href="{% url 'app_main:home' %}" class="btn-secondary">
+                <i class="fas fa-undo"></i> Filtrlarni tiklash
+            </a>
+            <button type="submit" class="btn-premium">
+                <i class="fas fa-search"></i> Qidirish
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Section: Cars Listings -->
+<div class="section-container" id="listings" style="scroll-margin-top: 100px;">
+    <div class="section-header">
+        <div class="section-title-wrap">
+            <h2 class="section-title">Mavjud Transport Vositalari</h2>
+            <p class="section-subtitle">Saralangan va sotuvga tayyor bo'lgan transport vositalari ro'yxati</p>
+        </div>
+    </div>
+
+    <!-- Active Cars Grid -->
+    {% if vehicles %}
+    <div class="cars-grid">
+        {% for car in vehicles %}
+        <div class="car-card">
+            <!-- Featured label if active -->
+            {% if car.is_featured %}
+            <span class="car-badge-featured">Tavsiya etilgan</span>
+            {% endif %}
+            
+            <a href="{% url 'app_main:vehicle_detail' car.pk %}" class="car-card-img-wrap">
+                {% if car.images.all %}
+                    <!-- Display main image if exists, else first image -->
+                    {% with car.images.all|first as img %}
+                        {% for item in car.images.all %}
+                            {% if item.is_main %}
+                                <img src="{{ item.image.url }}" class="car-card-img" alt="{{ car.title }}">
+                            {% endif %}
+                        {% endfor %}
+                        <!-- Fallback to first image if no main was marked -->
+                        {% if not car.images.all.0.is_main and not car.images.all.1.is_main and not car.images.all.2.is_main and not car.images.all.3.is_main %}
+                            <img src="{{ car.images.all.0.image.url }}" class="car-card-img" alt="{{ car.title }}">
+                        {% endif %}
+                    {% endwith %}
+                {% else %}
+                    <img src="/media/placeholder_car.bmp" class="car-card-img" alt="Mashina rasmi yo'q">
+                {% endif %}
+            </a>
+            
+            <div class="car-card-content">
+                <span class="car-category">{{ car.category.name }}</span>
+                <h3 class="car-title">
+                    <a href="{% url 'app_main:vehicle_detail' car.pk %}">{{ car.title }}</a>
+                </h3>
+                
+                <div class="car-price-wrap">
+                    <span class="car-price {% if car.currency == 'USD' %}usd{% endif %}">
+                        {% if car.currency == 'USD' %}
+                            ${{ car.price|floatformat:"0" }}
+                        {% else %}
+                            {{ car.price|floatformat:"0" }} UZS
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <!-- Specs Badges Grid -->
+                <div class="car-specs-grid">
+                    <div class="spec-badge">
+                        <i class="fas fa-calendar-alt spec-icon"></i>
+                        <span>{{ car.year }} yil</span>
+                    </div>
+                    <div class="spec-badge">
+                        <i class="fas fa-tachometer-alt spec-icon"></i>
+                        <span>{{ car.mileage }} km</span>
+                    </div>
+                    <div class="spec-badge">
+                        <i class="fas fa-cogs spec-icon"></i>
+                        <span>{{ car.get_transmission_display }}</span>
+                    </div>
+                    <div class="spec-badge">
+                        <i class="fas fa-gas-pump spec-icon"></i>
+                        <span>{{ car.get_fuel_type_display }}</span>
+                    </div>
+                </div>
+                
+                <!-- Card Footer Info -->
+                <div class="car-card-footer">
+                    <span class="car-location">
+                        <i class="fas fa-map-marker-alt"></i> {{ car.get_location_display }}
+                    </span>
+                    <a href="{% url 'app_main:vehicle_detail' car.pk %}" class="btn-premium" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: var(--radius-sm);">
+                        <span>Batafsil</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Premium Pagination -->
+    {% if is_paginated %}
+    <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+        {% if page_obj.has_previous %}
+            <a href="?page=1&{{ query_string }}" class="btn-secondary" style="padding: 0.5rem 1rem;"><i class="fas fa-angle-double-left"></i></a>
+            <a href="?page={{ page_obj.previous_page_number }}&{{ query_string }}" class="btn-secondary" style="padding: 0.5rem 1rem;"><i class="fas fa-chevron-left"></i></a>
+        {% endif %}
+        
+        <span class="btn-premium" style="padding: 0.5rem 1.25rem; font-weight: 700; pointer-events: none;">
+            {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&{{ query_string }}" class="btn-secondary" style="padding: 0.5rem 1rem;"><i class="fas fa-chevron-right"></i></a>
+            <a href="?page={{ page_obj.paginator.num_pages }}&{{ query_string }}" class="btn-secondary" style="padding: 0.5rem 1rem;"><i class="fas fa-angle-double-right"></i></a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 5rem 2rem; text-align: center;">
+        <i class="fas fa-car-crash" style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1.5rem;"></i>
+        <h3 class="specs-title" style="margin-bottom: 0.5rem;">Hech qanday transport vositasi topilmadi</h3>
+        <p class="section-subtitle" style="margin-bottom: 2rem;">Qidiruv mezonlariga mos keladigan e'lonlar topilmadi. Qidiruv so'zlarini o'zgartirib qaytadan urinib ko'ring.</p>
+        <a href="{% url 'app_main:home' %}" class="btn-premium">Filtrlarni tozalash</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

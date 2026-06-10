@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ikkilamchi bozorda transport vositalarini sotish va sotib olish bo'yicha premium savdo platformasi. Loyiha egasi: Azimov Izzatillo.">
+    <meta name="author" content="Azimov Izzatillo">
+    <title>{% block title %}Premium Transport Bozori | Ikkilamchi Bozor{% endblock %}</title>
+    
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Django Flash Messages (Toast system) -->
+    {% if messages %}
+    <div class="django-messages" id="djangoMessages">
+        {% for message in messages %}
+        <div class="msg-alert {% if message.tags %}{{ message.tags }}{% endif %}">
+            <div class="msg-content">
+                <i class="{% if message.tags == 'success' %}fas fa-check-circle{% elif message.tags == 'error' %}fas fa-exclamation-circle{% else %}fas fa-info-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+            </div>
+            <button class="msg-close-btn" aria-label="Yopish"><i class="fas fa-times"></i></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Glass Header Navigation -->
+    <header class="header-glass">
+        <nav class="nav-container">
+            <a href="{% url 'app_main:home' %}" class="logo" id="main_logo_id">
+                <i class="fas fa-car-side logo-icon"></i>
+                <span>AUTO<span>BOZOR</span></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="{% url 'app_main:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Bosh sahifa</a></li>
+                <li><a href="{% url 'app_main:vehicle_create' %}" class="nav-link {% if request.resolver_match.url_name == 'vehicle_create' %}active{% endif %}">E'lon berish</a></li>
+                <li><a href="{% url 'app_main:cabinet' %}" class="nav-link {% if request.resolver_match.url_name == 'cabinet' %}active{% endif %}">Shaxsiy kabinet</a></li>
+            </ul>
+            
+            <div class="nav-actions">
+                <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Rejimni o'zgartirish">
+                    <i class="fas fa-sun"></i>
+                </button>
+                <a href="{% url 'app_main:vehicle_create' %}" class="btn-premium">
+                    <i class="fas fa-plus"></i>
+                    <span>E'lon berish</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Premium Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col-about">
+                <div class="footer-logo">
+                    <i class="fas fa-car-side"></i> AUTOBOZOR
+                </div>
+                <p class="footer-desc">
+                    O'zbekistonda ikkilamchi bozorda transport vositalarini sotish va sotib olish bo'yicha premium va sifatli xizmat ko'rsatuvchi raqamli bozor. Biz sizga ishonchli mashinalarni to'g'ri narxda topishga yordam beramiz.
+                </p>
+            </div>
+            
+            <div>
+                <h4 class="footer-title">Tezkor havolalar</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'app_main:home' %}" class="footer-link">Bosh sahifa</a></li>
+                    <li><a href="{% url 'app_main:vehicle_create' %}" class="footer-link">E'lon joylashtirish</a></li>
+                    <li><a href="{% url 'app_main:cabinet' %}" class="footer-link">Boshqaruv paneli</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="footer-title">Loyiha egasi</h4>
+                <p class="footer-desc" style="margin-bottom: 0.5rem; font-weight: 600; color: var(--text-primary);">
+                    Azimov Izzatillo
+                </p>
+                <p class="footer-desc" style="font-size: 0.9rem;">
+                    Barcha huquqlar himoyalangan. Tizim to'liq ishchi va premium shartlar ostida ishlab chiqildi.
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 AUTOBOZOR. Loyiha egasi: Azimov Izzatillo</p>
+            <p>Premium darajada yaratilgan &bull; 100% Ishchi tizim</p>
+        </div>
+    </footer>
+
+    <!-- Custom scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

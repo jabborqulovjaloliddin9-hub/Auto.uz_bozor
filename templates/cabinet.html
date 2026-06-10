@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Boshqaruv paneli | Shaxsiy Kabinet{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2.5rem;">
+    <h1 class="section-title">Boshqaruv paneli</h1>
+    <p class="section-subtitle">Loyiha egasi: <strong>Azimov Izzatillo</strong>. Veb-sayt statistikasi va murojaatlarni boshqarish.</p>
+</div>
+
+<!-- Dashboard Stats Row -->
+<div class="dashboard-grid">
+    <!-- Stat 1 -->
+    <div class="stat-card">
+        <div class="stat-icon-wrap">
+            <i class="fas fa-car"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Jami e'lonlar</span>
+            <span class="stat-number">{{ total_vehicles }}</span>
+        </div>
+    </div>
+    
+    <!-- Stat 2 -->
+    <div class="stat-card">
+        <div class="stat-icon-wrap">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Faol e'lonlar</span>
+            <span class="stat-number">{{ active_vehicles }}</span>
+        </div>
+    </div>
+    
+    <!-- Stat 3 -->
+    <div class="stat-card">
+        <div class="stat-icon-wrap">
+            <i class="fas fa-envelope-open-text"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Jami murojaatlar</span>
+            <span class="stat-number">{{ total_inquiries }}</span>
+        </div>
+    </div>
+    
+    <!-- Stat 4 -->
+    <div class="stat-card">
+        <div class="stat-icon-wrap">
+            <i class="fas fa-hourglass-half"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Yangi murojaatlar</span>
+            <span class="stat-number">{{ pending_inquiries }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<div class="cabinet-tabs-nav">
+    <button class="cabinet-tab-btn active" data-tab="vehicles">Mening e'lonlarim ({{ vehicles|length }})</button>
+    <button class="cabinet-tab-btn" data-tab="inquiries">Mijozlar murojaatlari ({{ inquiries|length }})</button>
+</div>
+
+<!-- TAB 1: VEHICLES LIST -->
+<div class="cabinet-tab-content active" id="vehiclesTab">
+    {% if vehicles %}
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Rasm</th>
+                        <th>Nomi</th>
+                        <th>Yili</th>
+                        <th>Narxi</th>
+                        <th>Masofa</th>
+                        <th>Holati</th>
+                        <th style="text-align: right;">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for car in vehicles %}
+                    <tr>
+                        <td>
+                            {% if car.images.all %}
+                                {% with car.images.all|first as img %}
+                                    <img src="{{ img.image.url }}" class="table-car-img" alt="Car">
+                                {% endwith %}
+                            {% else %}
+                                <img src="/media/placeholder_car.bmp" class="table-car-img" alt="Placeholder">
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'app_main:vehicle_detail' car.pk %}" style="font-weight: 600; color: var(--text-primary);">{{ car.title }}</a>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">{{ car.category.name }} &bull; {{ car.get_location_display }}</div>
+                        </td>
+                        <td>{{ car.year }} yil</td>
+                        <td style="font-weight: 600;">
+                            {% if car.currency == 'USD' %}
+                                ${{ car.price|floatformat:"0" }}
+                            {% else %}
+                                {{ car.price|floatformat:"0" }} UZS
+                            {% endif %}
+                        </td>
+                        <td>{{ car.mileage }} km</td>
+                        <td>
+                            {% if car.is_active %}
+                                <span class="badge-pill badge-success">Faol</span>
+                            {% else %}
+                                <span class="badge-pill badge-warning">Nofaol</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                                <!-- Toggle Active/Inactive Form -->
+                                <form method="POST" action="{% url 'app_main:toggle_vehicle' car.pk %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: var(--radius-sm);">
+                                        {% if car.is_active %}
+                                            <i class="fas fa-eye-slash"></i> Faolsizlantirish
+                                        {% else %}
+                                            <i class="fas fa-eye"></i> Faollashtirish
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                <a href="{% url 'app_main:vehicle_detail' car.pk %}" class="btn-premium" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: var(--radius-sm);">
+                                    <i class="fas fa-external-link-alt"></i> Ko'rish
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 4rem 2rem; text-align: center;">
+        <i class="fas fa-car-side" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+        <h4 class="specs-title" style="font-size: 1.25rem;">Hozircha hech qanday e'lon berilmagan</h4>
+        <p class="section-subtitle" style="margin-bottom: 1.5rem;">Veb-saytga birinchi transport vositasi e'lonini joylashtiring.</p>
+        <a href="{% url 'app_main:vehicle_create' %}" class="btn-premium">Birinchi e'lonni qo'shish</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- TAB 2: INQUIRIES LIST -->
+<div class="cabinet-tab-content" id="inquiriesTab">
+    {% if inquiries %}
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Mijoz</th>
+                        <th>Telefon</th>
+                        <th>Mashina</th>
+                        <th>Xabar</th>
+                        <th>Sana</th>
+                        <th>Holati</th>
+                        <th style="text-align: right;">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inquiry in inquiries %}
+                    <tr>
+                        <td style="font-weight: 600; color: var(--text-primary);">{{ inquiry.name }}</td>
+                        <td>
+                            <a href="tel:{{ inquiry.phone_number }}" style="color: var(--accent-neon); font-weight: 500;">
+                                <i class="fas fa-phone-alt" style="font-size: 0.8rem;"></i> {{ inquiry.phone_number }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if inquiry.vehicle %}
+                                <a href="{% url 'app_main:vehicle_detail' inquiry.vehicle.pk %}" style="font-weight: 500; color: var(--text-primary);">{{ inquiry.vehicle.title }}</a>
+                            {% else %}
+                                <span style="color: var(--text-muted);">O'chirilgan mashina</span>
+                            {% endif %}
+                        </td>
+                        <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ inquiry.message }}">
+                            {{ inquiry.message|default:"- Xabar yozilmagan -" }}
+                        </td>
+                        <td>{{ inquiry.created_at|date:"d-M Y, H:i" }}</td>
+                        <td>
+                            {% if inquiry.is_resolved %}
+                                <span class="badge-pill badge-success">Ko'rib chiqilgan</span>
+                            {% else %}
+                                <span class="badge-pill badge-warning">Yangi</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <form method="POST" action="{% url 'app_main:toggle_inquiry' inquiry.pk %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: var(--radius-sm);">
+                                    {% if inquiry.is_resolved %}
+                                        <i class="fas fa-envelope"></i> Yangi deb belgilash
+                                    {% else %}
+                                        <i class="fas fa-check-double"></i> Yopish / Bajarildi
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 4rem 2rem; text-align: center;">
+        <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+        <h4 class="specs-title" style="font-size: 1.25rem;">Hozircha murojaatlar kelib tushmagan</h4>
+        <p class="section-subtitle">Mijozlar mashina e'lonlarida aloqa formasini to'ldirishganda bu yerda xabarlar paydo bo'ladi.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

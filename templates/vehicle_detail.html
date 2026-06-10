@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ vehicle.title }} | Batafsil ma'lumot{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'app_main:home' %}" class="btn-secondary" style="padding: 0.5rem 1rem;">
+        <i class="fas fa-arrow-left"></i> E'lonlar ro'yxatiga qaytish
+    </a>
+</div>
+
+<div class="detail-container">
+    <!-- Left Column: Gallery and Description -->
+    <div class="gallery-wrapper">
+        <div class="gallery-main">
+            {% if main_image %}
+                <img id="mainGalleryImg" src="{{ main_image.image.url }}" alt="{{ vehicle.title }}">
+            {% else %}
+                <img id="mainGalleryImg" src="/media/placeholder_car.bmp" alt="Placeholder">
+            {% endif %}
+        </div>
+        
+        <!-- Thumbnails -->
+        {% if gallery_images or main_image %}
+        <div class="gallery-thumbs">
+            <!-- Include main image in thumbnails too -->
+            {% if main_image %}
+            <div class="thumb-item active" data-src="{{ main_image.image.url }}">
+                <img src="{{ main_image.image.url }}" alt="Thumbnail">
+            </div>
+            {% endif %}
+            
+            {% for img in gallery_images %}
+            <div class="thumb-item" data-src="{{ img.image.url }}">
+                <img src="{{ img.image.url }}" alt="Thumbnail">
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Specifications Matrix -->
+        <div class="specs-table-card">
+            <h3 class="specs-title">Texnik xususiyatlari</h3>
+            <div class="specs-list">
+                <div class="spec-item">
+                    <span class="spec-item-label">Brend</span>
+                    <span class="spec-item-value">{{ vehicle.brand.name }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-item-label">Model</span>
+                    <span class="spec-item-value">{{ vehicle.model.name }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-item-label">Ishlab chiqarilgan yili</span>
+                    <span class="spec-item-value">{{ vehicle.year }}-yil</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-item-label">Yurgan masofasi</span>
+                    <span class="spec-item-value">{{ vehicle.mileage }} km</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-item-label">Dvigatel hajmi</span>
+                    <span class="spec-item-value">{% if vehicle.engine_volume == 0.0 %}Elektromotor{% else %}{{ vehicle.engine_volume }} L{% endif %}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-item-label">Yoqilg'i turi</span>
+                    <span class="spec-item-value">{{ vehicle.get_fuel_type_display }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-item-label">Uzatish qutisi</span>
+                    <span class="spec-item-value">{{ vehicle.get_transmission_display }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-item-label">Rangi</span>
+                    <span class="spec-item-value">{{ vehicle.color }}</span>
+                </div>
+                <div class="spec-item" style="grid-column: 1 / -1; border: none;">
+                    <span class="spec-item-label">Hudud</span>
+                    <span class="spec-item-value">{{ vehicle.get_location_display }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description block -->
+        {% if vehicle.description %}
+        <div class="specs-table-card" style="margin-top: 1.5rem;">
+            <h3 class="specs-title">Qo'shimcha ma'lumotlar</h3>
+            <p style="color: var(--text-secondary); white-space: pre-line; line-height: 1.7;">
+                {{ vehicle.description }}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Sidebar (Price, Seller, Contact Form) -->
+    <div class="sidebar-sticky">
+        <div class="contact-card">
+            <!-- Price Display -->
+            <div class="contact-price">
+                {% if vehicle.currency == 'USD' %}
+                    ${{ vehicle.price|floatformat:"0" }}
+                {% else %}
+                    {{ vehicle.price|floatformat:"0" }} UZS
+                {% endif %}
+            </div>
+
+            <!-- Seller profile -->
+            <div class="owner-info">
+                <div class="owner-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div>
+                    <span class="owner-meta-title">Loyiha egasi</span>
+                    <div class="owner-name">{{ vehicle.owner_name }}</div>
+                </div>
+            </div>
+
+            <!-- Buy Button -->
+            <button class="btn-premium" id="btnBuyNow" style="width: 100%; margin-bottom: 1rem; background: linear-gradient(135deg, var(--accent-neon), var(--accent-color)); font-size: 1.1rem; padding: 1rem 1.5rem; justify-content: center; box-shadow: 0 4px 15px rgba(var(--accent-neon-rgb), 0.3);">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Sotib olish</span>
+            </button>
+
+            <!-- Dial button -->
+            <a href="tel:{{ vehicle.phone_number }}" class="btn-phone-large" style="margin-bottom: 2rem;">
+                <i class="fas fa-phone-alt"></i>
+                <span>{{ vehicle.phone_number }}</span>
+            </a>
+
+            <!-- Inquiry Request Lead Form -->
+            <div class="inquiry-form-wrap">
+                <h4 class="inquiry-form-title">Aloqaga chiqish / Savol yo'llash</h4>
+                <form method="POST" action="{% url 'app_main:vehicle_detail' vehicle.pk %}">
+                    {% csrf_token %}
+                    
+                    <div class="form-group-premium">
+                        <label for="id_name">Ismingiz</label>
+                        {{ inquiry_form.name }}
+                        {% if inquiry_form.name.errors %}
+                            <span style="color: #ef4444; font-size: 0.8rem;">{{ inquiry_form.name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group-premium" style="margin-top: 1rem;">
+                        <label for="id_phone_number">Telefon raqamingiz</label>
+                        {{ inquiry_form.phone_number }}
+                        {% if inquiry_form.phone_number.errors %}
+                            <span style="color: #ef4444; font-size: 0.8rem;">{{ inquiry_form.phone_number.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group-premium" style="margin-top: 1rem;">
+                        <label for="id_message">Xabaringiz (ixtiyoriy)</label>
+                        {{ inquiry_form.message }}
+                        {% if inquiry_form.message.errors %}
+                            <span style="color: #ef4444; font-size: 0.8rem;">{{ inquiry_form.message.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="btn-premium" style="width: 100%; margin-top: 1.5rem; justify-content: center;">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Murojaat yuborish</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Similar Listings Recommendations -->
+{% if related_vehicles %}
+<div class="section-container" style="margin-top: 5rem; border-top: 1px solid var(--border-color); padding-top: 3rem;">
+    <h2 class="section-title" style="margin-bottom: 2rem;">Sizga yoqishi mumkin bo'lgan e'lonlar</h2>
+    <div class="cars-grid">
+        {% for car in related_vehicles %}
+        <div class="car-card">
+            <a href="{% url 'app_main:vehicle_detail' car.pk %}" class="car-card-img-wrap">
+                {% if car.images.all %}
+                    {% with car.images.all|first as img %}
+                        <img src="{{ img.image.url }}" class="car-card-img" alt="{{ car.title }}">
+                    {% endwith %}
+                {% else %}
+                    <img src="/media/placeholder_car.bmp" class="car-card-img" alt="Mashina">
+                {% endif %}
+            </a>
+            <div class="car-card-content">
+                <span class="car-category">{{ car.category.name }}</span>
+                <h3 class="car-title">
+                    <a href="{% url 'app_main:vehicle_detail' car.pk %}">{{ car.title }}</a>
+                </h3>
+                <div class="car-price-wrap">
+                    <span class="car-price {% if car.currency == 'USD' %}usd{% endif %}">
+                        {% if car.currency == 'USD' %}
+                            ${{ car.price|floatformat:"0" }}
+                        {% else %}
+                            {{ car.price|floatformat:"0" }} UZS
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="car-card-footer">
+                    <span class="car-location">
+                        <i class="fas fa-map-marker-alt"></i> {{ car.get_location_display }}
+                    </span>
+                    <a href="{% url 'app_main:vehicle_detail' car.pk %}" class="btn-premium" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: var(--radius-sm);">
+                        <span>Batafsil</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+<!-- Purchase Modal -->
+<div class="modal-backdrop" id="purchaseModal">
+    <div class="modal-card">
+        <button class="modal-close" id="closePurchaseModal">&times;</button>
+        <h3 class="specs-title" style="margin-bottom: 0.5rem;"><i class="fas fa-file-invoice-dollar" style="color: var(--accent-neon);"></i> Sotib olish arizasi</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Ushbu mashinani bron qilish yoki sotib olish uchun arizangizni qoldiring. Loyiha egasi Azimov Izzatillo siz bilan tez orada bog'lanadi.
+        </p>
+        <form method="POST" action="{% url 'app_main:vehicle_detail' vehicle.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="is_purchase" value="true">
+            <div class="form-group-premium">
+                <label>Ismingiz *</label>
+                <input type="text" name="name" class="form-control form-input" placeholder="Ismingizni kiriting" required>
+            </div>
+            <div class="form-group-premium" style="margin-top: 1rem;">
+                <label>Telefon raqamingiz *</label>
+                <input type="text" name="phone_number" class="form-control form-input" placeholder="+998 ..." required>
+            </div>
+            <div class="form-group-premium" style="margin-top: 1rem;">
+                <label>To'lov usuli *</label>
+                <select name="payment_method" class="form-select">
+                    <option value="naqd">Naqd pul (to'liq to'lash)</option>
+                    <option value="autocredit">Avtokredit (Bank orqali)</option>
+                    <option value="installments">Muddatli to'lov (Rassrochka)</option>
+                </select>
+            </div>
+            <div class="form-group-premium" style="margin-top: 1rem;">
+                <label>Qo'shimcha istaklar (ixtiyoriy)</label>
+                <textarea name="message" class="form-textarea" rows="2" placeholder="Masalan: etkazib berish, diagnostika bo'yicha..."></textarea>
+            </div>
+            <button type="submit" class="btn-premium" style="width: 100%; margin-top: 1.5rem; justify-content: center;">
+                <i class="fas fa-check-circle"></i>
+                <span>Xarid arizasini yuborish</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
