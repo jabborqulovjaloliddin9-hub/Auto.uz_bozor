@@ -57,7 +57,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 db_host = env.str("DB_HOST", default="")
-if db_host:
+if not DEBUG and db_host:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
